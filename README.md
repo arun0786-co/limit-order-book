@@ -17,7 +17,7 @@ Apple M4 Pro, one core, `clang++ -O2`.
 | Latency per message | p50 41 ns, p99 83 ns, p99.9 125 ns |
 | Book equals the exchange's book after the message | 269,732 of 269,747 rows (99.994%) |
 | Best bid and ask equal | 269,745 of 269,747 rows (99.999%) |
-| Executions that filled the same order the exchange filled | 8,171 of 8,205 with a known order id (99.6%) |
+| Executions that filled the same order the exchange filled | 8,171 of 8,974 (34 filled a different order, 769 filled orders from before the file) |
 
 The exchange does not tell the engine which order to fill. The replay sends an incoming
 order of the executed size and the engine picks the resting order by price-time priority.
