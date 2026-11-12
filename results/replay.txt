@@ -1,0 +1,15 @@
+messages replayed            269747  (34200.2 to 57600.0 seconds after midnight)
+  new limit orders           131954  (crossed the spread on entry: 0)
+  cancels and reductions     126375  (order not found: 0)
+  executions, visible        8974
+    filled the same order    8171
+    filled an opening order  769
+    mismatch                 34
+  executions, hidden         2444
+  other                      0
+levels entering the window   9464 taken from the file, 14889 stale orders dropped
+book equals the file         269732 of 269747 rows  (99.994%), 15 corrected from the file
+best bid and ask equal       269745 of 269747 rows  (99.999%)
+orders resting at the end    490
+throughput                   39.4 million messages/s  (6.8 ms for the day)
+latency per message, ns      p50 41  p99 83  p99.9 125  worst 1334

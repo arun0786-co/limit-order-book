@@ -1,0 +1,8 @@
+5000000 operations, 1994529 trades, 47881 orders resting at the end
+
+| book | million ops/s | p50 ns | p99 ns | p99.9 ns | worst ns |
+|---|---|---|---|---|---|
+| fast (sorted level vector, pooled orders) | 39.9 | 41 | 125 | 167 | 23750 |
+| reference (std::map, std::list) | 17.0 | 42 | 416 | 708 | 378542 |
+
+speed-up 2.4x
