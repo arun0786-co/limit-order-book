@@ -8,8 +8,8 @@ and a replay of a real trading day checked against the exchange's own book.
 
 Apple M4 Pro, one core, `clang++ -O2`.
 
-**Real data.** One full day of Nasdaq messages for AMZN (21 June 2012, LOBSTER sample,
-269,747 events) replayed through the engine:
+One full day of real Nasdaq messages for AMZN (21 June 2012, LOBSTER sample, 269,747 events)
+replayed through the engine:
 
 | | |
 |---|---|
@@ -24,8 +24,8 @@ order of the executed size and the engine picks the resting order by price-time 
 In 8,171 cases it picked the order the exchange reports. Another 769 executions hit orders
 that were resting before the file starts, which have no id to compare.
 
-**Synthetic flow.** Five million operations (50% new orders, 44% cancels, 3% reductions,
-3% market orders), two million trades:
+Synthetic flow, five million operations (50% new orders, 44% cancels, 3% reductions, 3%
+market orders) and two million trades:
 
 | Book | Million ops/s | p50 ns | p99 ns | p99.9 ns |
 |---|---|---|---|---|
@@ -48,30 +48,30 @@ tests/test_book.cpp             30 unit tests, each run against both books
 tests/fuzz.cpp                  differential fuzz test
 ```
 
-- **Levels.** Each side is a vector of price levels sorted with the best price at the
-  back. Real order flow is concentrated within a few levels of the best price, so finding,
-  adding and removing a level almost always touches the end of one contiguous array. The
-  lookup scans eight levels from the back, then falls back to binary search.
-- **Orders.** One pooled array. Each level is a FIFO queue linked by 32-bit indices into
-  the pool. No allocation per order, and cancel is O(1) once the level is found.
-- **Ids.** A flat open-addressing hash map from order id to pool slot, with backward-shift
-  deletion so there are no tombstones to slow lookups down over a long session.
-- **Operations.** Limit orders (good-till-cancel, immediate-or-cancel, fill-or-kill),
-  market orders, cancel, reduce (keeps queue position), replace (loses it). Trades execute
-  at the resting order's price. Prices are integer ticks and may be negative.
+Each side is a vector of price levels sorted with the best price at the back. Real order flow
+is concentrated within a few levels of the best price, so finding, adding and removing a level
+almost always touches the end of one contiguous array. The lookup scans eight levels from the
+back and then falls back to binary search.
+
+Orders live in one pooled array, and each level is a FIFO queue linked by 32-bit indices into
+the pool. There's no allocation per order, and cancel is O(1) once the level is found. Order
+ids map to pool slots through a flat open-addressing hash map with backward-shift deletion, so
+no tombstones build up to slow lookups over a long session.
+
+It supports limit orders (good-till-cancel, immediate-or-cancel, fill-or-kill), market orders,
+cancel, reduce (which keeps queue position) and replace (which loses it). Trades execute at the
+resting order's price. Prices are integer ticks and may be negative.
 
 ## How it is tested
 
-- **Unit tests.** 14 behaviours (priority, partial fills, each order type, queue order
-  after a cancel in the middle, negative prices) run against both books, plus tests of the
-  hash map and of slot reuse.
-- **Differential fuzz.** Random order flow goes to both books. After every operation the
-  return value, the trades and the top three levels must be identical; the whole book is
-  compared every 1,000 operations. `make test` runs 900,000 operations over three seeds.
-- **Sanitizers.** `make sanitize` runs the unit tests and the fuzz test under
-  AddressSanitizer and UndefinedBehaviorSanitizer.
-- **Real data.** `build/replay` exits non-zero if the top of the book matches the file on
-  fewer than 99% of rows or more than 1% of executions hit the wrong order.
+The unit tests cover 14 behaviours (priority, partial fills, each order type, queue order after
+a cancel in the middle, negative prices), run against both books, plus the hash map and slot
+reuse. The differential fuzz test sends random order flow to both books. After every operation
+the return value, the trades and the top three levels must be identical, and the whole book is
+compared every 1,000 operations. `make test` runs 900,000 operations over three seeds, and
+`make sanitize` runs the unit tests and the fuzz test under AddressSanitizer and
+UndefinedBehaviorSanitizer. On real data, `build/replay` exits non-zero if the top of the book
+matches the file on fewer than 99% of rows or more than 1% of executions hit the wrong order.
 
 The build uses `-Wall -Wextra -Wpedantic -Wconversion -Werror`.
 
@@ -87,8 +87,8 @@ its output:
   window from beyond it, the file's version replaces the engine's (9,464 times in the
   day). Levels already inside the window are never touched before the comparison.
 
-My first version ignored the second point and matched the file on 2.8% of rows. The
-engine was right; my model of the data was wrong.
+My first version ignored the second point and matched the file on 2.8% of rows. The engine
+was fine; I had misread how the data was recorded.
 
 The 15 rows that still differ and the 34 executions that hit a different order all involve
 a stand-in order, where the engine does not know the true queue order.
@@ -109,11 +109,11 @@ Needs a C++20 compiler and make. The saved output of the last runs is in `result
 
 - Single threaded, one instrument per book. No network layer, no persistence, no
   self-trade prevention, no auctions, no hidden or pegged orders.
-- Latency is measured with `steady_clock` on a laptop, not with cycle counters on an
-  isolated core. The worst case is dominated by the operating system.
-- The level vector is O(levels) for an insert far from the best price. That is the right
-  trade for equity-like flow and the wrong one for a book with activity spread over
-  thousands of levels.
+- Latency is measured with `steady_clock` on a laptop instead of cycle counters on an isolated
+  core, and the worst case is dominated by the operating system.
+- The level vector is O(levels) for an insert far from the best price. That's a good trade
+  for equity-like flow and a bad one for a book with activity spread over thousands of
+  levels.
 - The data is one stock on one day in 2012.
 
 ## Data
